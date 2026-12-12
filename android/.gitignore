@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Local copy of the GitHub Actions signing secrets
+github-secrets.txt
