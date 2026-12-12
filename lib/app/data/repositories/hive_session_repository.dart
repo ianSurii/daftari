@@ -18,4 +18,7 @@ class HiveSessionRepository implements SessionRepository {
   @override
   Future<void> save(TrackingSession session) =>
       _box.put(session.id, session.encode());
+
+  @override
+  Future<void> delete(String id) => _box.delete(id);
 }

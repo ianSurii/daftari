@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daftari/app/core/material.dart';
+import 'package:daftari/app/core/widgets/pill_choice.dart';
 import 'package:daftari/app/data/models/mpesa_transaction.dart';
 import 'package:daftari/app/data/services/secure_hive_initializer.dart';
 import 'package:daftari/app/daftari_app.dart';
@@ -56,7 +57,7 @@ void main() {
     expect(find.text('ABC1234567'), findsOneWidget);
   });
 
-  testWidgets('a from-now session survives repeat taps and ends on purpose', (tester) async {
+  testWidgets('any period tap during a session asks before ending it', (tester) async {
     final sessions = InMemorySessionRepository();
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     Get.testMode = true;
@@ -74,33 +75,36 @@ void main() {
     await tester.pumpAndSettle();
     final chip = find.textContaining(RegExp(r'^Since \d{1,2}:\d\d [AP]M$'));
     expect(chip, findsOneWidget);
-    await tester.tap(chip);
+    await tester.ensureVisible(chip);
     await tester.pumpAndSettle();
-    expect(sessions.records, hasLength(1));
-
-    await tester.tap(find.text('End session'));
+    await tester.tap(chip);
     await tester.pumpAndSettle();
     expect(find.text('End this session?'), findsOneWidget);
     await tester.tap(find.text('Keep recording'));
     await tester.pumpAndSettle();
     expect(sessions.records.values.single.isRunning, isTrue);
 
-    await tester.tap(find.text('End session'));
+    await tester.ensureVisible(find.text('30 min'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('30 min'));
+    await tester.pumpAndSettle();
+    expect(find.text('End this session?'), findsOneWidget);
     await tester.enterText(find.byType(EditableText), 'Market stall');
     await tester.tap(find.text('End session').last);
     await tester.pumpAndSettle();
     expect(sessions.records.values.single.isRunning, isFalse);
-    expect(find.textContaining('Ended session'), findsOneWidget);
     expect(find.text('From now'), findsOneWidget);
+    expect(find.text('Market stall'), findsNothing);
+    expect(find.textContaining('Ended session'), findsNothing);
+    expect(tester.widget<PillChoice>(find.widgetWithText(PillChoice, '30 min')).selected, isTrue);
 
     await tester.tap(find.byTooltip('Sessions'));
     await tester.pumpAndSettle();
-    expect(find.text('PAST SESSIONS'), findsOneWidget);
     await tester.tap(find.text('Market stall'));
     await tester.pumpAndSettle();
-    expect(find.text('Market stall'), findsOneWidget);
-    expect(find.textContaining('Ended session'), findsOneWidget);
+    expect(find.text('Market stall'), findsWidgets);
+    expect(find.text('Total received'), findsOneWidget);
+    expect(find.text('No payments in this session'), findsOneWidget);
   });
 
   testWidgets('swipes between receipts in the order they are listed', (tester) async {

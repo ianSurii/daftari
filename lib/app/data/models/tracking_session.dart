@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 
 import '../services/transaction_period.dart';
+import 'mpesa_transaction.dart';
 
 /// A "From now" run: payments captured between [start] and [end].
 class TrackingSession {
@@ -30,6 +31,15 @@ class TrackingSession {
 
   bool get isRunning => end == null;
 
+  /// Payments Daftari captured while this session ran, newest first.
+  List<MpesaTransaction> captured(Iterable<MpesaTransaction> payments, DateTime now) {
+    final until = end ?? now;
+    return payments
+        .where((p) => !p.captureTime.isBefore(start) && !p.captureTime.isAfter(until))
+        .toList()
+      ..sort((a, b) => b.captureTime.compareTo(a.captureTime));
+  }
+
   TrackingSession finish(DateTime end, {String? name}) {
     final trimmed = name?.trim();
     return TrackingSession(
@@ -39,6 +49,9 @@ class TrackingSession {
       name: trimmed == null || trimmed.isEmpty ? this.name : trimmed,
     );
   }
+
+  TrackingSession rename(String name) =>
+      TrackingSession(id: id, start: start, end: end, name: name.trim());
 
   String get label {
     if (name case final name?) return name;

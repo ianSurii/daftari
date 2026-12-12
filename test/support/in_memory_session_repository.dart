@@ -9,4 +9,6 @@ class InMemorySessionRepository implements SessionRepository {
   @override
   Future<void> save(TrackingSession session) async =>
       records[session.id] = session;
+  @override
+  Future<void> delete(String id) async => records.remove(id);
 }
