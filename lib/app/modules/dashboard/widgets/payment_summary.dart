@@ -12,10 +12,12 @@ class PaymentSummary extends StatelessWidget {
     required this.summary,
     required this.periodLabel,
     this.activity = const [],
+    this.footer,
   });
   final TransactionSummary summary;
   final String periodLabel;
   final List<int> activity;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,7 @@ class PaymentSummary extends StatelessWidget {
           _Figure(label: 'Average', value: DisplayFormat.moneyCompact(summary.averageMinor)),
           _Figure(label: 'Largest', value: DisplayFormat.moneyCompact(summary.largestMinor)),
         ]),
+        ?footer,
       ]),
     );
   }

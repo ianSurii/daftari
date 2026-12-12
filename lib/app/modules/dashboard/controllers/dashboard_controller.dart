@@ -6,21 +6,26 @@ import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 
 import '../../../data/models/mpesa_transaction.dart';
+import '../../../data/models/tracking_session.dart';
+import '../../../data/repositories/session_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../data/services/mpesa_receipt_parser.dart';
 import '../../../data/services/notification_capture_service.dart';
 import '../../../data/services/transaction_analytics.dart';
 import '../../../data/services/transaction_period.dart';
+import '../../../routes/app_pages.dart';
 
 class DashboardController extends GetxController with WidgetsBindingObserver {
   DashboardController({
     required this._repository,
+    required this._sessions,
     required this._capture,
     required this._parser,
     required this._analytics,
   });
 
   final TransactionRepository _repository;
+  final SessionRepository _sessions;
   final NotificationCapture _capture;
   final MpesaReceiptParser _parser;
   final TransactionAnalytics _analytics;
@@ -29,6 +34,7 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
   final selectedPeriod = TransactionPeriod.preset(
     PeriodPreset.last24Hours,
   ).obs;
+  final activeSession = Rxn<TrackingSession>();
   final now = DateTime.now().obs;
   final accessGranted = false.obs;
   final isLoading = true.obs;
@@ -50,7 +56,10 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     useCaptureTime: _byCaptureTime,
   );
 
-  bool get _byCaptureTime => selectedPeriod.value.preset == PeriodPreset.sinceNow;
+  bool get _byCaptureTime => selectedPeriod.value.usesCaptureTime;
+
+  bool get isViewingRunningSession =>
+      selectedPeriod.value.preset == PeriodPreset.sinceNow && activeSession.value != null;
 
   /// Amounts received across the selected period, for the activity chart.
   /// "All time" starts at the oldest stored receipt instead of 1970.
@@ -98,6 +107,7 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     try {
       await reload();
       await _restoreTrackingPeriod();
+      await _restoreSession();
       await refreshAccess();
       await _syncSummary(show: false);
     } on HiveError {
@@ -186,6 +196,56 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
       return;
     }
   }
+
+  Future<void> _restoreSession() async {
+    final running = (await _sessions.all()).where((s) => s.isRunning).firstOrNull;
+    final period = selectedPeriod.value;
+    if (running != null) {
+      activeSession.value = running;
+      if (period.preset == PeriodPreset.sinceNow) selectedPeriod.value = running.period;
+    } else if (period.preset == PeriodPreset.sinceNow) {
+      await _startSession(period.customStart!);
+    }
+  }
+
+  /// Shows the running session, or starts one if none is running.
+  /// A repeat tap never moves the start of a running session.
+  Future<void> trackFromNow() async {
+    final running = activeSession.value ?? await _startSession(DateTime.now());
+    await selectPeriod(running.period);
+  }
+
+  Future<TrackingSession> _startSession(DateTime start) async {
+    final session = TrackingSession(
+      id: start.microsecondsSinceEpoch.toString(), start: start,
+    );
+    await _sessions.save(session);
+    return activeSession.value = session;
+  }
+
+  /// Stops the running session and switches to its fixed results.
+  Future<TrackingSession?> endSession({String? name}) async {
+    final running = activeSession.value;
+    if (running == null) return null;
+    final ended = running.finish(DateTime.now(), name: name);
+    try {
+      await _sessions.save(ended);
+    } on HiveError {
+      errorMessage.value = 'This session could not be saved. Try again.';
+      return null;
+    }
+    activeSession.value = null;
+    await selectPeriod(ended.period);
+    return ended;
+  }
+
+  Future<void> openSessions() async {
+    final picked = await Get.toNamed<Object?>(Routes.SESSIONS);
+    if (picked is TrackingSession) await viewSession(picked);
+  }
+
+  Future<void> viewSession(TrackingSession session) => session.isRunning
+      ? trackFromNow() : selectPeriod(session.period);
 
   // Keeps Android's background totals in step with the receipts saved here.
   Future<void> _syncSummary({required bool show}) async {

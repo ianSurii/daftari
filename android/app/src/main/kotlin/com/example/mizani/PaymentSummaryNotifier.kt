@@ -152,7 +152,7 @@ internal object PaymentSummaryNotifier {
     private fun totals(ledger: Ledger, period: JSONObject): Totals {
         val now = System.currentTimeMillis()
         val (start, end) = window(period, now)
-        val byCapture = period.optString("preset") == "sinceNow"
+        val byCapture = period.optString("preset") in setOf("sinceNow", "session")
         val archive = ledger.archive
         val included = ledger.entries.filter {
             val time = if (byCapture) it.capturedAt else it.receivedAt
@@ -181,7 +181,7 @@ internal object PaymentSummaryNotifier {
             "thisMonth" -> calendar.apply { set(Calendar.DAY_OF_MONTH, 1) }.timeInMillis to now
             "allTime" -> 0L to now
             "sinceNow" -> period.optLong("startMs") to now
-            "customDates" -> period.optLong("startMs") to period.optLong("endMs")
+            "customDates", "session" -> period.optLong("startMs") to period.optLong("endMs")
             else -> now - period.optLong("durationMs", 24L * 60 * 60 * 1000) to now
         }
     }
@@ -189,7 +189,7 @@ internal object PaymentSummaryNotifier {
     /** Moves old receipts into an aggregate so the ledger stays small; only "All time" needs them. */
     private fun saveLedger(editor: Editor, entries: List<LedgerEntry>, archive: Totals, period: JSONObject): Ledger {
         val fixedStart = when (period.optString("preset")) {
-            "sinceNow", "customDates" -> period.optLong("startMs")
+            "sinceNow", "customDates", "session" -> period.optLong("startMs")
             else -> Long.MAX_VALUE
         }
         val keepFrom = minOf(System.currentTimeMillis() - retentionMillis, fixedStart)
@@ -287,7 +287,7 @@ internal object PaymentSummaryNotifier {
     private fun periodLabel(period: JSONObject): String {
         val label = period.optString("label")
         return when (period.optString("preset")) {
-            "today", "thisWeek", "thisMonth", "allTime" -> label
+            "today", "thisWeek", "thisMonth", "allTime", "session" -> label
             "sinceNow" -> "Since " + shortTime(period.optLong("startMs"))
             "customDates" -> "${shortDate(period.optLong("startMs"))} – ${shortDate(period.optLong("endMs"))}"
             else -> "Last $label"

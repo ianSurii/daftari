@@ -3,12 +3,12 @@ import 'package:get/get.dart';
 
 import 'core/bindings/app_binding.dart';
 import 'core/theme/app_theme.dart';
-import 'data/repositories/transaction_repository.dart';
+import 'data/services/secure_hive_initializer.dart';
 import 'routes/app_pages.dart';
 
 class MizaniApp extends StatelessWidget {
-  const MizaniApp({super.key, required this.repository});
-  final TransactionRepository repository;
+  const MizaniApp({super.key, required this.stores});
+  final LocalStores stores;
 
   @override
   Widget build(BuildContext context) => GetMaterialApp(
@@ -16,7 +16,7 @@ class MizaniApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,
-    initialBinding: AppBinding(repository),
+    initialBinding: AppBinding(stores),
     initialRoute: AppPages.initial,
     getPages: AppPages.routes,
   );

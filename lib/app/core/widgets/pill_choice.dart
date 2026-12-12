@@ -8,11 +8,15 @@ class PillChoice extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.icon,
+    this.live = false,
   });
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final IconData? icon;
+
+  /// Marks something still running, such as an open session.
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,12 @@ class PillChoice extends StatelessWidget {
             borderRadius: BorderRadius.circular(100),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (live) ...[
+              Container(width: 7, height: 7, decoration: BoxDecoration(
+                color: colors.positive, shape: BoxShape.circle,
+              )),
+              const SizedBox(width: 7),
+            ],
             if (icon != null) ...[
               Icon(icon, size: 15, color: foreground),
               const SizedBox(width: 6),

@@ -12,6 +12,7 @@ enum PeriodPreset {
   customDuration,
   customDates,
   sinceNow,
+  session,
 }
 
 class TransactionPeriod {
@@ -20,12 +21,14 @@ class TransactionPeriod {
     this.duration,
     this.customStart,
     this.customEnd,
+    this.name,
   });
 
   factory TransactionPeriod.preset(PeriodPreset preset) {
     if (preset == PeriodPreset.customDuration ||
         preset == PeriodPreset.customDates ||
-        preset == PeriodPreset.sinceNow) {
+        preset == PeriodPreset.sinceNow ||
+        preset == PeriodPreset.session) {
       throw ArgumentError.value(preset, 'preset', 'Requires custom values.');
     }
     return TransactionPeriod._(preset: preset);
@@ -58,6 +61,19 @@ class TransactionPeriod {
     customStart: start,
   );
 
+  /// A finished "From now" session, counted by capture time like [since].
+  factory TransactionPeriod.session(DateTime start, DateTime end, String name) {
+    if (end.isBefore(start)) {
+      throw ArgumentError('A session cannot end before it starts.');
+    }
+    return TransactionPeriod._(
+      preset: PeriodPreset.session,
+      customStart: start,
+      customEnd: end,
+      name: name,
+    );
+  }
+
   /// Restores a period saved by [toJson]; throws [FormatException] if invalid.
   factory TransactionPeriod.fromJson(Map<Object?, Object?> json) {
     final preset = PeriodPreset.values.where((p) => p.name == json['preset']).firstOrNull;
@@ -74,9 +90,12 @@ class TransactionPeriod {
         PeriodPreset.sinceNow when start != null => TransactionPeriod.since(start),
         PeriodPreset.customDates when start != null && end != null =>
           TransactionPeriod.customDates(start, end),
+        PeriodPreset.session when start != null && end != null =>
+          TransactionPeriod.session(start, end, json['label'] as String? ?? 'Session'),
         PeriodPreset.customDuration when durationMs is int =>
           TransactionPeriod.customDuration(Duration(milliseconds: durationMs)),
-        PeriodPreset.sinceNow || PeriodPreset.customDates || PeriodPreset.customDuration =>
+        PeriodPreset.sinceNow || PeriodPreset.customDates ||
+        PeriodPreset.customDuration || PeriodPreset.session =>
           throw const FormatException('Incomplete tracking period.'),
         _ => TransactionPeriod.preset(preset),
       };
@@ -89,6 +108,11 @@ class TransactionPeriod {
   final Duration? duration;
   final DateTime? customStart;
   final DateTime? customEnd;
+  final String? name;
+
+  /// Session periods count payments by when Mizani captured them.
+  bool get usesCaptureTime =>
+      preset == PeriodPreset.sinceNow || preset == PeriodPreset.session;
 
   /// Rolling periods carry their length so Android can resolve them alone.
   Duration? get _rollingLength => switch (preset) {
@@ -125,13 +149,14 @@ class TransactionPeriod {
       '${duration!.inHours}h ${duration!.inMinutes.remainder(60)}m',
     PeriodPreset.customDates => 'Date range',
     PeriodPreset.sinceNow => 'From now',
+    PeriodPreset.session => name!,
   };
 
   PeriodWindow resolve(DateTime now) {
     if (preset == PeriodPreset.sinceNow) {
       return PeriodWindow(start: customStart!, end: now);
     }
-    if (preset == PeriodPreset.customDates) {
+    if (preset == PeriodPreset.customDates || preset == PeriodPreset.session) {
       return PeriodWindow(start: customStart!, end: customEnd!);
     }
 

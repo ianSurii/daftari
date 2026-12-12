@@ -8,6 +8,7 @@ abstract class Routes {
   static const DASHBOARD = _Paths.DASHBOARD;
   static const RECEIPT_IMPORT = _Paths.RECEIPT_IMPORT;
   static const TRANSACTION_DETAILS = _Paths.TRANSACTION_DETAILS;
+  static const SESSIONS = _Paths.SESSIONS;
 }
 
 abstract class _Paths {
@@ -15,4 +16,5 @@ abstract class _Paths {
   static const DASHBOARD = '/dashboard';
   static const RECEIPT_IMPORT = '/receipt-import';
   static const TRANSACTION_DETAILS = '/transaction-details';
+  static const SESSIONS = '/sessions';
 }

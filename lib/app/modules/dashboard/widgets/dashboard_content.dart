@@ -9,6 +9,7 @@ import 'capture_status.dart';
 import 'payment_summary.dart';
 import 'period_selector.dart';
 import 'receipts_section.dart';
+import 'session_bar.dart';
 
 class DashboardContent extends GetView<DashboardController> {
   const DashboardContent({super.key});
@@ -29,6 +30,7 @@ class DashboardContent extends GetView<DashboardController> {
         summary: controller.summary,
         periodLabel: _periodLabel(),
         activity: controller.activity,
+        footer: const SessionBar(),
       ),
       const SizedBox(height: 14),
       const PeriodSelector(),
@@ -51,6 +53,7 @@ class DashboardContent extends GetView<DashboardController> {
     final period = controller.selectedPeriod.value;
     return switch (period.preset) {
       PeriodPreset.allTime => 'All time',
+      PeriodPreset.session => DisplayFormat.day(period.customStart!),
       PeriodPreset.sinceNow ||
       PeriodPreset.customDates => 'Since ${DisplayFormat.dateTime(controller.selectedWindow.start)}',
       _ => period.label,

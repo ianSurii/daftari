@@ -11,7 +11,7 @@ class PeriodSelector extends GetView<DashboardController> {
   const PeriodSelector({super.key});
 
   static const _presets = [
-    PeriodPreset.sinceNow, PeriodPreset.last30Minutes, PeriodPreset.lastHour,
+    PeriodPreset.last30Minutes, PeriodPreset.lastHour,
     PeriodPreset.last6Hours, PeriodPreset.last24Hours, PeriodPreset.today,
     PeriodPreset.last7Days, PeriodPreset.thisWeek, PeriodPreset.last30Days,
     PeriodPreset.thisMonth, PeriodPreset.allTime,
@@ -19,24 +19,37 @@ class PeriodSelector extends GetView<DashboardController> {
 
   @override
   Widget build(BuildContext context) => Obx(() {
-    final selected = controller.selectedPeriod.value.preset;
+    final period = controller.selectedPeriod.value;
+    final selected = period.preset;
+    final running = controller.activeSession.value;
     final custom = selected == PeriodPreset.customDuration ||
         selected == PeriodPreset.customDates;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(children: [
+        if (selected == PeriodPreset.session) Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: PillChoice(icon: Icons.history_rounded, label: period.label,
+              selected: true, onTap: controller.openSessions),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: PillChoice(
+            label: running == null ? 'From now' : running.label,
+            live: running != null,
+            selected: selected == PeriodPreset.sinceNow,
+            onTap: controller.trackFromNow,
+          ),
+        ),
         for (final preset in _presets) Padding(
           padding: const EdgeInsets.only(right: 8),
           child: RevealOnFirstBuild(
             enabled: selected == preset,
             child: PillChoice(
-              label: preset == PeriodPreset.sinceNow
-                  ? 'From now' : TransactionPeriod.preset(preset).label,
+              label: TransactionPeriod.preset(preset).label,
               selected: selected == preset,
-              onTap: () => controller.selectPeriod(preset == PeriodPreset.sinceNow
-                  ? TransactionPeriod.since(DateTime.now())
-                  : TransactionPeriod.preset(preset)),
+              onTap: () => controller.selectPeriod(TransactionPeriod.preset(preset)),
             ),
           ),
         ),

@@ -1,6 +1,5 @@
 import '../material.dart';
 
-import '../../data/repositories/transaction_repository.dart';
 import '../../data/services/secure_hive_initializer.dart';
 import '../../mizani_app.dart';
 import '../theme/app_theme.dart';
@@ -13,7 +12,7 @@ class AppStartup extends StatefulWidget {
 }
 
 class _AppStartupState extends State<AppStartup> {
-  late Future<TransactionRepository> _repository;
+  late Future<LocalStores> _repository;
 
   @override
   void initState() {
@@ -22,10 +21,10 @@ class _AppStartupState extends State<AppStartup> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<TransactionRepository>(
+  Widget build(BuildContext context) => FutureBuilder<LocalStores>(
     future: _repository,
     builder: (context, snapshot) {
-      if (snapshot.hasData) return MizaniApp(repository: snapshot.requireData);
+      if (snapshot.hasData) return MizaniApp(stores: snapshot.requireData);
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light, darkTheme: AppTheme.dark,

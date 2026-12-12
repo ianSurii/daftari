@@ -10,6 +10,7 @@ import 'package:mizani/app/data/services/transaction_analytics.dart';
 import 'package:mizani/app/data/services/transaction_period.dart';
 import 'package:mizani/app/modules/dashboard/controllers/dashboard_controller.dart';
 
+import 'support/in_memory_session_repository.dart';
 import 'support/in_memory_transaction_repository.dart';
 
 void main() {
@@ -150,13 +151,85 @@ void main() {
     expect(controller.summary.totalMinor, 150000);
     expect(controller.filteredTransactions.single.status, PaymentStatus.checked);
   });
+
+  group('from-now sessions', () {
+    late InMemoryTransactionRepository repository;
+    late InMemorySessionRepository sessions;
+    late _Capture capture;
+    late DashboardController controller;
+
+    setUp(() async {
+      repository = InMemoryTransactionRepository();
+      sessions = InMemorySessionRepository();
+      capture = _Capture();
+      controller = _controller(repository, capture, sessions);
+      await controller.initialize();
+    });
+    tearDown(() => capture.events.close());
+
+    MpesaTransaction received(String id, int minor, DateTime capturedAt) =>
+        MpesaTransaction(id: id, receiptId: id, amountMinor: minor,
+            receivedAt: capturedAt, capturedAt: capturedAt, rawText: id);
+
+    test('tapping from now again keeps the running session start', () async {
+      await controller.trackFromNow();
+      final started = controller.activeSession.value!;
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await controller.selectPeriod(TransactionPeriod.preset(PeriodPreset.lastHour));
+      await controller.trackFromNow();
+      expect(controller.activeSession.value!.start, started.start);
+      expect(controller.selectedPeriod.value.customStart, started.start);
+      expect(sessions.records, hasLength(1));
+    });
+
+    test('ending a session saves it and shows only its payments', () async {
+      await controller.trackFromNow();
+      final start = controller.activeSession.value!.start;
+      await repository.addIfAbsent(received('BEFORE0001', 50000,
+          start.subtract(const Duration(minutes: 1))));
+      await repository.addIfAbsent(received('DURING0001', 75000, start));
+      await controller.reload();
+      final ended = await controller.endSession(name: 'Stall');
+      await repository.addIfAbsent(received('AFTER00001', 20000,
+          ended!.end!.add(const Duration(minutes: 1))));
+      await controller.reload();
+      expect(controller.activeSession.value, isNull);
+      expect(sessions.records[ended.id]!.end, isNotNull);
+      expect(sessions.records[ended.id]!.name, 'Stall');
+      expect(controller.selectedPeriod.value.preset, PeriodPreset.session);
+      expect(controller.summary.totalMinor, 75000);
+      expect(controller.summary.count, 1);
+      expect(capture.tracking!['preset'], 'session');
+    });
+
+    test('a running session is restored after the app restarts', () async {
+      await controller.trackFromNow();
+      final start = controller.activeSession.value!.start;
+      await controller.selectPeriod(TransactionPeriod.preset(PeriodPreset.today));
+      final reopened = _controller(repository, capture, sessions);
+      await reopened.initialize();
+      expect(reopened.activeSession.value!.start, start);
+      await reopened.trackFromNow();
+      expect(reopened.selectedPeriod.value.customStart, start);
+    });
+
+    test('a from-now period saved before sessions existed becomes one', () async {
+      final legacy = DateTime(2026, 12, 12, 20, 31);
+      capture.tracking = TransactionPeriod.since(legacy).toJson();
+      final reopened = _controller(repository, capture, InMemorySessionRepository());
+      await reopened.initialize();
+      expect(reopened.activeSession.value!.start, legacy);
+    });
+  });
 }
 
 DashboardController _controller(
   InMemoryTransactionRepository repository,
-  _Capture capture,
-) => DashboardController(
+  _Capture capture, [
+  InMemorySessionRepository? sessions,
+]) => DashboardController(
   repository: repository,
+  sessions: sessions ?? InMemorySessionRepository(),
   capture: capture,
   parser: MpesaReceiptParser(),
   analytics: TransactionAnalytics(),

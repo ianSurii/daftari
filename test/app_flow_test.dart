@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:mizani/app/core/material.dart';
+import 'package:mizani/app/data/services/secure_hive_initializer.dart';
 import 'package:mizani/app/mizani_app.dart';
 
+import 'support/in_memory_session_repository.dart';
 import 'support/in_memory_transaction_repository.dart';
 
 void main() {
@@ -26,7 +28,9 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
-    await tester.pumpWidget(MizaniApp(repository: repository));
+    await tester.pumpWidget(MizaniApp(stores: LocalStores(
+      transactions: repository, sessions: InMemorySessionRepository(),
+    )));
     await tester.pumpAndSettle();
     expect(find.text('Mizani'), findsOneWidget);
     expect(find.text('Total received'), findsOneWidget);
@@ -49,5 +53,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ORIGINAL RECEIPT'), findsOneWidget);
     expect(find.text('ABC1234567'), findsOneWidget);
+  });
+
+  testWidgets('a from-now session survives repeat taps and ends on purpose', (tester) async {
+    final sessions = InMemorySessionRepository();
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    Get.testMode = true;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      Get.reset();
+      debugDefaultTargetPlatformOverride = null;
+    });
+    await tester.pumpWidget(MizaniApp(stores: LocalStores(
+      transactions: InMemoryTransactionRepository(), sessions: sessions,
+    )));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('From now'));
+    await tester.pumpAndSettle();
+    final chip = find.textContaining(RegExp(r'^Since \d{1,2}:\d\d [AP]M$'));
+    expect(chip, findsOneWidget);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(sessions.records, hasLength(1));
+
+    await tester.tap(find.text('End session'));
+    await tester.pumpAndSettle();
+    expect(find.text('End this session?'), findsOneWidget);
+    await tester.tap(find.text('Keep recording'));
+    await tester.pumpAndSettle();
+    expect(sessions.records.values.single.isRunning, isTrue);
+
+    await tester.tap(find.text('End session'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'Market stall');
+    await tester.tap(find.text('End session').last);
+    await tester.pumpAndSettle();
+    expect(sessions.records.values.single.isRunning, isFalse);
+    expect(find.textContaining('Ended session'), findsOneWidget);
+    expect(find.text('From now'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sessions'));
+    await tester.pumpAndSettle();
+    expect(find.text('PAST SESSIONS'), findsOneWidget);
+    await tester.tap(find.text('Market stall'));
+    await tester.pumpAndSettle();
+    expect(find.text('Market stall'), findsOneWidget);
+    expect(find.textContaining('Ended session'), findsOneWidget);
   });
 }
