@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/widgets/app_notice.dart';
 import '../../../core/widgets/grouped_section.dart';
 import '../../../routes/app_pages.dart';
+import '../../transaction_details/controllers/transaction_details_controller.dart';
 import '../controllers/dashboard_controller.dart';
 import 'swipe_receipt.dart';
 
@@ -24,10 +25,11 @@ class ReceiptsSection extends GetView<DashboardController> {
     return GroupedSection(
       header: 'Received', trailing: '${controller.summary.count}', dividerIndent: 66,
       children: [
-        for (final receipt in receipts)
+        for (final (index, receipt) in receipts.indexed)
           SwipeReceipt(key: ValueKey(receipt.id), transaction: receipt,
             onStatusChanged: (status) => controller.setPaymentStatus(receipt.id, status),
-            onTap: () => Get.toNamed(Routes.TRANSACTION_DETAILS, arguments: receipt)),
+            onTap: () => Get.toNamed(Routes.TRANSACTION_DETAILS,
+                arguments: ReceiptSelection(List.of(receipts), index))),
       ],
     );
   });

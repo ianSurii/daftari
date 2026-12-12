@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:daftari/app/core/material.dart';
+import 'package:daftari/app/data/models/mpesa_transaction.dart';
 import 'package:daftari/app/data/services/secure_hive_initializer.dart';
 import 'package:daftari/app/daftari_app.dart';
 
@@ -101,4 +102,49 @@ void main() {
     expect(find.text('Market stall'), findsOneWidget);
     expect(find.textContaining('Ended session'), findsOneWidget);
   });
+
+  testWidgets('swipes between receipts in the order they are listed', (tester) async {
+    final repository = InMemoryTransactionRepository();
+    final now = DateTime.now();
+    _seedReceipt(repository, 'NEW0000001', 'Newest Sender', now.subtract(const Duration(minutes: 1)));
+    _seedReceipt(repository, 'MID0000002', 'Middle Sender', now.subtract(const Duration(minutes: 2)));
+    _seedReceipt(repository, 'OLD0000003', 'Oldest Sender', now.subtract(const Duration(minutes: 3)));
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    Get.testMode = true;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      Get.reset();
+      debugDefaultTargetPlatformOverride = null;
+    });
+    await tester.pumpWidget(DaftariApp(stores: LocalStores(
+      transactions: repository, sessions: InMemorySessionRepository(),
+    )));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Middle Sender'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Middle Sender'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 3'), findsOneWidget);
+    expect(find.text('MID0000002'), findsOneWidget);
+
+    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('3 of 3'), findsOneWidget);
+    expect(find.text('OLD0000003'), findsOneWidget);
+
+    await tester.fling(find.byType(PageView), const Offset(400, 0), 1000);
+    await tester.pumpAndSettle();
+    await tester.fling(find.byType(PageView), const Offset(400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 3'), findsOneWidget);
+    expect(find.text('NEW0000001'), findsOneWidget);
+  });
+}
+
+void _seedReceipt(InMemoryTransactionRepository repository, String id, String sender,
+    DateTime at) {
+  repository.records[id] = MpesaTransaction(
+    id: id, amountMinor: 10000, receivedAt: at, receiptId: id, senderName: sender,
+    rawText: '$id Confirmed. Ksh100 received from $sender.',
+  );
 }

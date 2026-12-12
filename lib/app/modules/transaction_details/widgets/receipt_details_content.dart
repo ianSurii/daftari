@@ -7,13 +7,15 @@ import '../controllers/transaction_details_controller.dart';
 import 'receipt_information.dart';
 
 class ReceiptDetailsContent extends GetView<TransactionDetailsController> {
-  const ReceiptDetailsContent({super.key});
+  const ReceiptDetailsContent({super.key, required this.page});
+  final int page;
 
   @override
   Widget build(BuildContext context) => Obx(() {
-    final transaction = controller.transaction.value;
+    final transaction = page < controller.receipts.length ? controller.receipts[page] : null;
+    final isCurrent = controller.index.value == page;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (controller.errorMessage.value != null) ...[
+      if (isCurrent && controller.errorMessage.value != null) ...[
         AppNotice(title: 'Receipt unavailable', message: controller.errorMessage.value!),
         const SizedBox(height: 20),
       ],
