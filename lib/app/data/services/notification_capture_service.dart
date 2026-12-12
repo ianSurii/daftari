@@ -141,6 +141,7 @@ class NotificationCaptureService extends GetxService
               {
                 'code': receipt.receiptId,
                 'amountMinor': receipt.amountMinor,
+                'sender': receipt.senderName ?? '',
                 'receivedAt': receipt.receivedAt.millisecondsSinceEpoch,
                 'capturedAt': receipt.captureTime.millisecondsSinceEpoch,
                 'removed': receipt.status == PaymentStatus.removed,

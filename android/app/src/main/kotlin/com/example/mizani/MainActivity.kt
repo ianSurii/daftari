@@ -39,6 +39,7 @@ class MainActivity : FlutterActivity() {
                                 SummaryReceipt(
                                     requireNotNull(receipt["code"] as? String),
                                     requireNotNull(receipt["amountMinor"] as? Number).toLong(),
+                                    receipt["sender"] as? String ?: "",
                                     receivedAt,
                                     (receipt["capturedAt"] as? Number)?.toLong() ?: receivedAt,
                                     requireNotNull(receipt["removed"] as? Boolean),

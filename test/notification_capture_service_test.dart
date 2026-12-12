@@ -50,12 +50,13 @@ void main() {
       MpesaTransaction(
         id: 'hash', receiptId: 'ABC1234567', amountMinor: 150000,
         receivedAt: date, rawText: 'receipt', status: PaymentStatus.removed,
+        senderName: 'IAN DOE',
       ),
     ]);
     expect(update?.method, 'updateSummary');
     expect(update?.arguments, {
       'receipts': [{
-        'code': 'ABC1234567', 'amountMinor': 150000,
+        'code': 'ABC1234567', 'amountMinor': 150000, 'sender': 'IAN DOE',
         'receivedAt': date.millisecondsSinceEpoch,
         'capturedAt': date.millisecondsSinceEpoch, 'removed': true,
       }],

@@ -21,14 +21,19 @@ import org.json.JSONObject
 internal data class SummaryReceipt(
     val code: String,
     val amountMinor: Long,
+    val sender: String,
     val receivedAt: Long,
     val capturedAt: Long,
     val removed: Boolean,
 )
 
-private data class LedgerEntry(val hash: String, val amount: Long, val receivedAt: Long, val capturedAt: Long)
+private data class LedgerEntry(
+    val hash: String, val amount: Long, val receivedAt: Long, val capturedAt: Long, val sender: String,
+)
 
-private data class Totals(val total: Long, val count: Int, val largest: Long)
+private data class Totals(
+    val total: Long, val count: Int, val largest: Long, val recent: List<LedgerEntry> = emptyList(),
+)
 
 private data class Ledger(val entries: List<LedgerEntry>, val archive: Totals)
 
@@ -49,6 +54,7 @@ internal object PaymentSummaryNotifier {
     private const val latestKey = "latest"
     private const val periodKey = "period"
     private const val maxSeen = 2000
+    private const val maxLines = 5
     private const val retentionMillis = 62L * 24 * 60 * 60 * 1000
     private val lock = Any()
 
@@ -70,11 +76,10 @@ internal object PaymentSummaryNotifier {
             if (amountMinor != null) {
                 val period = period(context)
                 val current = ledger(context)
-                val previous = totals(current, period).total
-                val entry = LedgerEntry(digest, amountMinor, postedAt, postedAt)
+                val entry = LedgerEntry(digest, amountMinor, postedAt, postedAt, sender.orEmpty())
                 val saved = saveLedger(editor, current.entries + entry, current.archive, period)
                 val latest = JSONObject().put("last", amountMinor).put("lastAt", postedAt)
-                    .put("sender", sender ?: "").put("previous", previous).put("adjusted", false)
+                    .put("sender", sender ?: "").put("adjusted", false)
                 editor.putString(latestKey, LocalCipher.encrypt(latest.toString()))
                 view = SummaryView(period, totals(saved, period), latest)
             }
@@ -90,20 +95,22 @@ internal object PaymentSummaryNotifier {
         val view = synchronized(lock) {
             val known = receipts.mapTo(mutableSetOf()) { it.code }
             val entries = receipts.filterNot { it.removed }
-                .map { LedgerEntry(hash(it.code), it.amountMinor, it.receivedAt, it.capturedAt) }
+                .map { LedgerEntry(hash(it.code), it.amountMinor, it.receivedAt, it.capturedAt, it.sender) }
                 .toMutableList()
             // Include alerts captured while Dart was saving the user's change.
             for (pending in EncryptedNotificationInbox.pending(context)) {
                 val code = MpesaReceiptText.receiptCode(pending.text) ?: continue
                 val amount = MpesaReceiptText.amountMinor(pending.text) ?: continue
-                if (known.add(code)) entries.add(LedgerEntry(hash(code), amount, pending.postedAt, pending.postedAt))
+                if (known.add(code)) entries.add(LedgerEntry(
+                    hash(code), amount, pending.postedAt, pending.postedAt,
+                    MpesaReceiptText.sender(pending.text).orEmpty(),
+                ))
             }
             val period = period(context)
-            val previous = totals(ledger(context), period).total
             val seen = seen(context).apply { addAll(known.map(::hash)) }.toList().takeLast(maxSeen)
             val editor = preferences(context).edit().putString(seenKey, JSONArray(seen).toString())
             val saved = saveLedger(editor, entries, Totals(0, 0, 0), period)
-            val view = adjustedView(editor, saved, period, previous)
+            val view = adjustedView(editor, saved, period)
             check(editor.commit()) { "Unable to store the updated payment summary." }
             view
         }
@@ -114,7 +121,7 @@ internal object PaymentSummaryNotifier {
     fun setPeriod(context: Context, period: JSONObject) {
         val view = synchronized(lock) {
             val editor = preferences(context).edit().putString(periodKey, period.toString())
-            val view = adjustedView(editor, ledger(context), period, null)
+            val view = adjustedView(editor, ledger(context), period)
             check(editor.commit()) { "Unable to store the tracked period." }
             view
         }
@@ -134,10 +141,10 @@ internal object PaymentSummaryNotifier {
 
     private class SummaryView(val period: JSONObject, val totals: Totals, val latest: JSONObject)
 
-    private fun adjustedView(editor: Editor, ledger: Ledger, period: JSONObject, previous: Long?): SummaryView {
+    private fun adjustedView(editor: Editor, ledger: Ledger, period: JSONObject): SummaryView {
         val totals = totals(ledger, period)
         val latest = JSONObject().put("last", 0L).put("lastAt", System.currentTimeMillis())
-            .put("sender", "").put("previous", previous ?: totals.total).put("adjusted", true)
+            .put("sender", "").put("adjusted", true)
         editor.putString(latestKey, LocalCipher.encrypt(latest.toString()))
         return SummaryView(period, totals, latest)
     }
@@ -156,6 +163,7 @@ internal object PaymentSummaryNotifier {
             included.sumOf { it.amount } + if (withArchive) archive.total else 0,
             included.size + if (withArchive) archive.count else 0,
             maxOf(included.maxOfOrNull { it.amount } ?: 0, if (withArchive) archive.largest else 0),
+            included.sortedByDescending { if (byCapture) it.capturedAt else it.receivedAt }.take(maxLines),
         )
     }
 
@@ -192,6 +200,7 @@ internal object PaymentSummaryNotifier {
         )
         val stored = JSONArray(kept.map {
             JSONObject().put("h", it.hash).put("a", it.amount).put("t", it.receivedAt).put("c", it.capturedAt)
+                .put("s", it.sender)
         })
         val archived = JSONObject().put("total", merged.total).put("count", merged.count).put("largest", merged.largest)
         editor.putString(ledgerKey, LocalCipher.encrypt(stored.toString()))
@@ -210,7 +219,10 @@ internal object PaymentSummaryNotifier {
             ?: return Ledger(emptyList(), archive)
         val entries = (0 until array.length()).map { index ->
             val entry = array.getJSONObject(index)
-            LedgerEntry(entry.getString("h"), entry.getLong("a"), entry.getLong("t"), entry.getLong("c"))
+            LedgerEntry(
+                entry.getString("h"), entry.getLong("a"), entry.getLong("t"), entry.getLong("c"),
+                entry.optString("s"),
+            )
         }
         return Ledger(entries, archive)
     }
@@ -231,21 +243,21 @@ internal object PaymentSummaryNotifier {
                 setShowBadge(false)
             },
         )
-        val (total, count, largest) = view.totals
+        val (total, count, largest, recent) = view.totals
         val latest = view.latest
         val adjusted = latest.optBoolean("adjusted")
-        val sender = latest.optString("sender")
-        val label = periodLabel(view.period)
+        val sender = latest.optString("sender").ifBlank { "M-Pesa" }
         val payments = "$count ${if (count == 1) "payment" else "payments"}"
-        val headline = if (adjusted) "${money(total)} received"
-            else "+${money(latest.optLong("last"))}" + if (sender.isBlank()) "" else " from $sender"
-        val change = if (adjusted) "$label: ${money(total)}"
-            else "$label: ${money(latest.optLong("previous"))} → ${money(total)}"
-        val details = listOf(
-            change,
-            "$payments · average ${money(if (count == 0) 0 else total / count)}",
-            "Largest ${money(largest)}",
-        ).joinToString("\n")
+        val title = "${money(total)} · ${periodLabel(view.period)}"
+        val text = if (adjusted) payments
+            else "+${money(latest.optLong("last"))} from $sender · $payments"
+        val list = Notification.InboxStyle().setBigContentTitle(title)
+        if (recent.isEmpty()) list.addLine("No payments in this period yet")
+        recent.forEach { list.addLine(paymentLine(it)) }
+        if (count > recent.size) list.addLine("+${count - recent.size} more")
+        if (count > 0) list.setSummaryText(
+            "Average ${money(total / count)} · Largest ${money(largest)}",
+        )
         val open = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -253,15 +265,23 @@ internal object PaymentSummaryNotifier {
         )
         val builder = Notification.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_mizani)
-            .setContentTitle(headline)
-            .setContentText("$label · ${money(total)} · $payments")
-            .setStyle(Notification.BigTextStyle().bigText(details))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(list)
             .setOnlyAlertOnce(true)
             .setWhen(latest.optLong("lastAt"))
             .setShowWhen(!adjusted)
             .setContentIntent(open)
         if (view.period.optString("preset") == "today") builder.setTimeoutAfter(millisUntilMidnight())
         manager.notify(notificationId, builder.build())
+    }
+
+    private fun paymentLine(entry: LedgerEntry): CharSequence {
+        val name = entry.sender.ifBlank { "M-Pesa" }
+        val time = SimpleDateFormat("h:mm a", Locale.US).format(Date(entry.receivedAt))
+        return android.text.SpannableStringBuilder()
+            .append(name, android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0)
+            .append("  +${money(entry.amount)} · $time")
     }
 
     private fun periodLabel(period: JSONObject): String {
