@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:mizani/app/core/material.dart';
-import 'package:mizani/app/data/services/secure_hive_initializer.dart';
-import 'package:mizani/app/mizani_app.dart';
+import 'package:daftari/app/core/material.dart';
+import 'package:daftari/app/data/services/secure_hive_initializer.dart';
+import 'package:daftari/app/daftari_app.dart';
 
 import 'support/in_memory_session_repository.dart';
 import 'support/in_memory_transaction_repository.dart';
@@ -28,11 +28,11 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
-    await tester.pumpWidget(MizaniApp(stores: LocalStores(
+    await tester.pumpWidget(DaftariApp(stores: LocalStores(
       transactions: repository, sessions: InMemorySessionRepository(),
     )));
     await tester.pumpAndSettle();
-    expect(find.text('Mizani'), findsOneWidget);
+    expect(find.text('Daftari'), findsOneWidget);
     expect(find.text('Total received'), findsOneWidget);
     await tester.tap(find.byTooltip('Add from clipboard'));
     await tester.pumpAndSettle();
@@ -40,7 +40,7 @@ void main() {
     await tester.tap(find.text('Add 1 to history'));
     await tester.pumpAndSettle();
     expect(repository.records.length, 1);
-    expect(find.text('Already in Mizani'), findsOneWidget);
+    expect(find.text('Already in Daftari'), findsOneWidget);
     Get.back<void>();
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('All time'));
@@ -64,7 +64,7 @@ void main() {
       Get.reset();
       debugDefaultTargetPlatformOverride = null;
     });
-    await tester.pumpWidget(MizaniApp(stores: LocalStores(
+    await tester.pumpWidget(DaftariApp(stores: LocalStores(
       transactions: InMemoryTransactionRepository(), sessions: sessions,
     )));
     await tester.pumpAndSettle();

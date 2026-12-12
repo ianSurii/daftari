@@ -12,7 +12,7 @@ class DashboardView extends GetView<DashboardController> {
   const DashboardView({super.key});
   @override
   Widget build(BuildContext context) => LargeTitlePage(
-    title: 'Mizani',
+    title: 'Daftari',
     subtitle: const GreetingLine(),
     onRefresh: controller.initialize,
     actions: [

@@ -296,7 +296,7 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
               'the pending receipt has been kept.';
           FlutterError.reportError(FlutterErrorDetails(
             exception: error, stack: stack,
-            library: 'Mizani notification capture',
+            library: 'Daftari notification capture',
             context: ErrorDescription('while processing a queued notification'),
           ));
         });

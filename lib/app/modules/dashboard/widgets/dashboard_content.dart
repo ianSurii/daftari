@@ -43,7 +43,7 @@ class DashboardContent extends GetView<DashboardController> {
       const ReceiptsSection(),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-        child: Text('Mizani is not affiliated with Safaricom and does not '
+        child: Text('Daftari is not affiliated with Safaricom and does not '
             'verify payments.', style: Theme.of(context).textTheme.bodySmall),
       ),
     ]);

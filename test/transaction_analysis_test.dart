@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:mizani/app/data/models/mpesa_transaction.dart';
-import 'package:mizani/app/data/services/mpesa_receipt_parser.dart';
-import 'package:mizani/app/data/services/transaction_period.dart';
-import 'package:mizani/app/data/services/transaction_analytics.dart';
+import 'package:daftari/app/data/models/mpesa_transaction.dart';
+import 'package:daftari/app/data/services/mpesa_receipt_parser.dart';
+import 'package:daftari/app/data/services/transaction_period.dart';
+import 'package:daftari/app/data/services/transaction_analytics.dart';
 
 void main() {
   group('MpesaReceiptParser', () {

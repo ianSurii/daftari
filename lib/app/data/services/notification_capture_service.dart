@@ -17,7 +17,7 @@ abstract interface class NotificationCapture {
 
   Future<void> acknowledge(Iterable<String> ids);
 
-  /// Asks Android (13+) to allow Mizani's own payment summary notifications.
+  /// Asks Android (13+) to allow Daftari's own payment summary notifications.
   Future<void> requestSummaryPermission();
 
   /// Re-syncs Android's background totals; [show] also refreshes the notification.
@@ -66,10 +66,10 @@ class NotificationCaptureService extends GetxService
     implements NotificationCapture {
   NotificationCaptureService({
     this._methodChannel = const MethodChannel(
-      'mizani/notification_listener',
+      'daftari/notification_listener',
     ),
     this._eventChannel = const EventChannel(
-      'mizani/notification_events',
+      'daftari/notification_events',
     ),
   });
 

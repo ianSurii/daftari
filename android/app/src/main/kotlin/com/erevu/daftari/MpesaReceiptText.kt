@@ -1,4 +1,4 @@
-package com.example.mizani
+package com.erevu.daftari
 
 /** Lightweight native checks; the Dart parser remains the source of truth. */
 internal object MpesaReceiptText {

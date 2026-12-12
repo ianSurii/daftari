@@ -1,7 +1,7 @@
 import '../material.dart';
 
 import '../../data/services/secure_hive_initializer.dart';
-import '../../mizani_app.dart';
+import '../../daftari_app.dart';
 import '../theme/app_theme.dart';
 import 'app_notice.dart';
 
@@ -24,7 +24,7 @@ class _AppStartupState extends State<AppStartup> {
   Widget build(BuildContext context) => FutureBuilder<LocalStores>(
     future: _repository,
     builder: (context, snapshot) {
-      if (snapshot.hasData) return MizaniApp(stores: snapshot.requireData);
+      if (snapshot.hasData) return DaftariApp(stores: snapshot.requireData);
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light, darkTheme: AppTheme.dark,
@@ -34,7 +34,7 @@ class _AppStartupState extends State<AppStartup> {
                   padding: const EdgeInsets.all(24),
                   child: AppNotice(
                     title: 'Your local data could not be opened',
-                    message: 'Mizani cannot open encrypted storage. Your history '
+                    message: 'Daftari cannot open encrypted storage. Your history '
                         'has not been erased. Try again before importing receipts.',
                     action: 'Retry',
                     onAction: () => setState(() => _repository = SecureHiveInitializer.open()),

@@ -1,4 +1,4 @@
-package com.example.mizani
+package com.erevu.daftari
 
 import android.Manifest
 import android.app.Notification
@@ -47,7 +47,7 @@ private typealias Editor = android.content.SharedPreferences.Editor
 internal object PaymentSummaryNotifier {
     private const val channelId = "payment_summaries"
     private const val notificationId = 4101
-    private const val preferencesName = "mizani_summary"
+    private const val preferencesName = "daftari_summary"
     private const val seenKey = "seen"
     private const val ledgerKey = "ledger"
     private const val archiveKey = "archive"
@@ -264,7 +264,7 @@ internal object PaymentSummaryNotifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val builder = Notification.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_stat_mizani)
+            .setSmallIcon(R.drawable.ic_stat_daftari)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(list)

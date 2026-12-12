@@ -110,7 +110,7 @@ class TransactionPeriod {
   final DateTime? customEnd;
   final String? name;
 
-  /// Session periods count payments by when Mizani captured them.
+  /// Session periods count payments by when Daftari captured them.
   bool get usesCaptureTime =>
       preset == PeriodPreset.sinceNow || preset == PeriodPreset.session;
 

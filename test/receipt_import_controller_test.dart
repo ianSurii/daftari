@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mizani/app/data/services/mpesa_receipt_parser.dart';
-import 'package:mizani/app/modules/receipt_import/controllers/receipt_import_controller.dart';
+import 'package:daftari/app/data/services/mpesa_receipt_parser.dart';
+import 'package:daftari/app/modules/receipt_import/controllers/receipt_import_controller.dart';
 
 import 'support/in_memory_transaction_repository.dart';
 

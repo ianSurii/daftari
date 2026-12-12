@@ -1,4 +1,4 @@
-# mizani
+# daftari
 
 A new Flutter project.
 

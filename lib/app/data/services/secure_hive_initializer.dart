@@ -18,7 +18,7 @@ class LocalStores {
 class SecureHiveInitializer {
   static const _boxName = 'mpesa_transactions';
   static const _sessionsBox = 'tracking_sessions';
-  static const _keyName = 'mizani_hive_key';
+  static const _keyName = 'daftari_hive_key';
 
   static Future<LocalStores> open({
     FlutterSecureStorage secureStorage = const FlutterSecureStorage(),

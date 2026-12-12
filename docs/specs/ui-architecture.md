@@ -1,4 +1,4 @@
-# Mizani UI architecture
+# Daftari UI architecture
 
 - Keep every page view short: compose widgets instead of embedding long UI trees.
 - Place focused, reusable components outside page views.

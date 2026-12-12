@@ -1,4 +1,4 @@
-package com.example.mizani
+package com.erevu.daftari
 
 import android.Manifest
 import android.content.ComponentName
@@ -14,8 +14,8 @@ import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
 class MainActivity : FlutterActivity() {
-    private val methodChannelName = "mizani/notification_listener"
-    private val eventChannelName = "mizani/notification_events"
+    private val methodChannelName = "daftari/notification_listener"
+    private val eventChannelName = "daftari/notification_events"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -48,7 +48,7 @@ class MainActivity : FlutterActivity() {
                         PaymentSummaryNotifier.update(this, receipts, call.argument<Boolean>("show") ?: true)
                         result.success(null)
                     } catch (error: Exception) {
-                        Log.e("Mizani", "Unable to refresh the payment summary.", error)
+                        Log.e("Daftari", "Unable to refresh the payment summary.", error)
                         result.error("SUMMARY_UPDATE_FAILED", error.message, null)
                     }
                 }
@@ -59,7 +59,7 @@ class MainActivity : FlutterActivity() {
                         PaymentSummaryNotifier.setPeriod(this, period)
                         result.success(null)
                     } catch (error: Exception) {
-                        Log.e("Mizani", "Unable to save the tracked period.", error)
+                        Log.e("Daftari", "Unable to save the tracked period.", error)
                         result.error("PERIOD_SAVE_FAILED", error.message, null)
                     }
                 }
@@ -128,7 +128,7 @@ class MainActivity : FlutterActivity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             result.success(null)
         } catch (error: Exception) {
-            Log.e("Mizani", "Unable to open notification access settings.", error)
+            Log.e("Daftari", "Unable to open notification access settings.", error)
             result.error("SETTINGS_UNAVAILABLE", error.message, null)
         }
     }

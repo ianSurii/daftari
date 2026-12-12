@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mizani/app/data/models/mpesa_transaction.dart';
-import 'package:mizani/app/data/services/mpesa_receipt_parser.dart';
-import 'package:mizani/app/data/services/notification_capture_service.dart';
-import 'package:mizani/app/data/services/transaction_analytics.dart';
-import 'package:mizani/app/data/services/transaction_period.dart';
-import 'package:mizani/app/modules/dashboard/controllers/dashboard_controller.dart';
+import 'package:daftari/app/data/models/mpesa_transaction.dart';
+import 'package:daftari/app/data/services/mpesa_receipt_parser.dart';
+import 'package:daftari/app/data/services/notification_capture_service.dart';
+import 'package:daftari/app/data/services/transaction_analytics.dart';
+import 'package:daftari/app/data/services/transaction_period.dart';
+import 'package:daftari/app/modules/dashboard/controllers/dashboard_controller.dart';
 
 import 'support/in_memory_session_repository.dart';
 import 'support/in_memory_transaction_repository.dart';

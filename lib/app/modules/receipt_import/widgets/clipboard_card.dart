@@ -15,12 +15,12 @@ class ClipboardCard extends GetView<ReceiptImportController> {
           'Checking clipboard', 'Looking for copied M-Pesa receipts…'),
       ClipboardState.empty => (Icons.content_paste_off_rounded,
           'Nothing copied', 'In Messages, long-press an M-Pesa receipt, copy it, '
-              'then come back. Mizani picks it up automatically.'),
+              'then come back. Daftari picks it up automatically.'),
       ClipboardState.noReceipts => (Icons.help_outline_rounded,
           'No receipt found', 'What you copied is not an incoming M-Pesa receipt. '
               'Sent payments and other messages are ignored.'),
       ClipboardState.allSaved => (Icons.check_rounded,
-          'Already in Mizani', '$known copied ${known == 1 ? 'receipt is' : 'receipts are'} '
+          'Already in Daftari', '$known copied ${known == 1 ? 'receipt is' : 'receipts are'} '
               'already saved. Duplicates are never added twice.'),
       ClipboardState.ready => (Icons.content_paste_rounded,
           '${controller.receipts.length} new from clipboard',

@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "mizani" "\0"
+            VALUE "FileDescription", "daftari" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "mizani" "\0"
+            VALUE "InternalName", "daftari" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "mizani.exe" "\0"
-            VALUE "ProductName", "mizani" "\0"
+            VALUE "OriginalFilename", "daftari.exe" "\0"
+            VALUE "ProductName", "daftari" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

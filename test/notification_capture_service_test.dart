@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mizani/app/data/services/notification_capture_service.dart';
-import 'package:mizani/app/data/models/mpesa_transaction.dart';
-import 'package:mizani/app/data/services/transaction_period.dart';
+import 'package:daftari/app/data/services/notification_capture_service.dart';
+import 'package:daftari/app/data/models/mpesa_transaction.dart';
+import 'package:daftari/app/data/services/transaction_period.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('mizani/notification_listener');
+  const channel = MethodChannel('daftari/notification_listener');
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

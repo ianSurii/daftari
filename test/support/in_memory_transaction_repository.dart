@@ -1,5 +1,5 @@
-import 'package:mizani/app/data/models/mpesa_transaction.dart';
-import 'package:mizani/app/data/repositories/transaction_repository.dart';
+import 'package:daftari/app/data/models/mpesa_transaction.dart';
+import 'package:daftari/app/data/repositories/transaction_repository.dart';
 
 class InMemoryTransactionRepository implements TransactionRepository {
   final records = <String, MpesaTransaction>{};

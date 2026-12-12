@@ -1,10 +1,10 @@
-import 'package:mizani/app/core/material.dart';
+import 'package:daftari/app/core/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mizani/app/core/widgets/receipt_tile.dart';
-import 'package:mizani/app/data/models/mpesa_transaction.dart';
-import 'package:mizani/app/data/services/transaction_analytics.dart';
-import 'package:mizani/app/modules/dashboard/widgets/payment_summary.dart';
-import 'package:mizani/app/modules/dashboard/widgets/swipe_receipt.dart';
+import 'package:daftari/app/core/widgets/receipt_tile.dart';
+import 'package:daftari/app/data/models/mpesa_transaction.dart';
+import 'package:daftari/app/data/services/transaction_analytics.dart';
+import 'package:daftari/app/modules/dashboard/widgets/payment_summary.dart';
+import 'package:daftari/app/modules/dashboard/widgets/swipe_receipt.dart';
 
 void main() {
   testWidgets('summary shows total received and payment count', (tester) async {

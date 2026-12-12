@@ -1,5 +1,5 @@
-import 'package:mizani/app/data/models/tracking_session.dart';
-import 'package:mizani/app/data/repositories/session_repository.dart';
+import 'package:daftari/app/data/models/tracking_session.dart';
+import 'package:daftari/app/data/repositories/session_repository.dart';
 
 class InMemorySessionRepository implements SessionRepository {
   final records = <String, TrackingSession>{};

@@ -6,13 +6,13 @@ import 'core/theme/app_theme.dart';
 import 'data/services/secure_hive_initializer.dart';
 import 'routes/app_pages.dart';
 
-class MizaniApp extends StatelessWidget {
-  const MizaniApp({super.key, required this.stores});
+class DaftariApp extends StatelessWidget {
+  const DaftariApp({super.key, required this.stores});
   final LocalStores stores;
 
   @override
   Widget build(BuildContext context) => GetMaterialApp(
-    title: 'Mizani',
+    title: 'Daftari',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,

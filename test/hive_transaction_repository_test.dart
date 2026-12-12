@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:mizani/app/data/models/mpesa_transaction.dart';
-import 'package:mizani/app/data/repositories/hive_transaction_repository.dart';
+import 'package:daftari/app/data/models/mpesa_transaction.dart';
+import 'package:daftari/app/data/repositories/hive_transaction_repository.dart';
 
 void main() {
   late Directory directory;
@@ -12,7 +12,7 @@ void main() {
   late HiveTransactionRepository repository;
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('mizani-hive-test-');
+    directory = await Directory.systemTemp.createTemp('daftari-hive-test-');
     Hive.init(directory.path);
     box = await Hive.openBox<String>(
       'transactions',

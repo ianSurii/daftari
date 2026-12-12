@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:mizani/app/data/models/tracking_session.dart';
-import 'package:mizani/app/data/repositories/hive_session_repository.dart';
-import 'package:mizani/app/data/services/transaction_period.dart';
+import 'package:daftari/app/data/models/tracking_session.dart';
+import 'package:daftari/app/data/repositories/hive_session_repository.dart';
+import 'package:daftari/app/data/services/transaction_period.dart';
 
 void main() {
   final start = DateTime(2026, 12, 12, 20, 31);
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('hive keeps sessions encrypted and lists the newest first', () async {
-    final directory = await Directory.systemTemp.createTemp('mizani-sessions-');
+    final directory = await Directory.systemTemp.createTemp('daftari-sessions-');
     Hive.init(directory.path);
     final box = await Hive.openBox<String>(
       'sessions',

@@ -30,7 +30,7 @@ class CaptureStatus extends GetView<DashboardController> {
         icon: Icons.notifications_active_outlined,
         prominent: true,
         title: 'Track payments automatically',
-        message: 'Allow notification access once. Mizani then records every '
+        message: 'Allow notification access once. Daftari then records every '
             'incoming M-Pesa payment in the background, even after a restart.',
         action: 'Allow access',
         onAction: () => _confirmAccess(context),
@@ -45,7 +45,7 @@ class CaptureStatus extends GetView<DashboardController> {
       builder: (context) => AlertDialog(
         title: const Text('Allow notification access?'),
         content: const Text('Android grants access to notifications from all apps. '
-            'Mizani keeps only incoming M-Pesa receipts, encrypted on this '
+            'Daftari keeps only incoming M-Pesa receipts, encrypted on this '
             'device. No SMS permission is requested.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),

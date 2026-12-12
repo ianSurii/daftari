@@ -1,4 +1,4 @@
-package com.example.mizani
+package com.erevu.daftari
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -12,7 +12,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /** AES-GCM with a non-exportable Android Keystore key. */
 internal object LocalCipher {
-    private const val keyAlias = "mizani_notification_inbox_key"
+    private const val keyAlias = "daftari_notification_inbox_key"
 
     fun encrypt(value: String): String {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")

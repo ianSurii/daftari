@@ -1,4 +1,4 @@
-package com.example.mizani
+package com.erevu.daftari
 
 import android.app.Notification
 import android.content.ComponentName
@@ -32,7 +32,7 @@ internal object NotificationEventStream {
 
 /** Encrypted queue of receipts waiting for the Flutter side to store them. */
 internal object EncryptedNotificationInbox {
-    private const val preferencesName = "mizani_pending_notifications"
+    private const val preferencesName = "daftari_pending_notifications"
     private const val entriesKey = "entries"
     private val lock = Any()
 
@@ -125,12 +125,12 @@ class MpesaNotificationListenerService : NotificationListenerService() {
         } catch (error: Exception) {
             Log.e(tag, "Unable to queue a matching transaction notification.", error)
             NotificationEventStream.sink?.error(
-                "CAPTURE_FAILED", "Mizani could not store a transaction notification.", null,
+                "CAPTURE_FAILED", "Daftari could not store a transaction notification.", null,
             )
         }
     }
 
     private companion object {
-        const val tag = "Mizani"
+        const val tag = "Daftari"
     }
 }
