@@ -31,9 +31,9 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
   final TransactionAnalytics _analytics;
 
   final transactions = <MpesaTransaction>[].obs;
-  final selectedPeriod = TransactionPeriod.preset(
-    PeriodPreset.last24Hours,
-  ).obs;
+  static final defaultPeriod = TransactionPeriod.preset(PeriodPreset.last24Hours);
+
+  final selectedPeriod = defaultPeriod.obs;
   final activeSession = Rxn<TrackingSession>();
   final now = DateTime.now().obs;
   final accessGranted = false.obs;
@@ -187,7 +187,10 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
   Future<void> _restoreTrackingPeriod() async {
     try {
       final saved = await _capture.trackingPeriod();
-      if (saved != null) selectedPeriod.value = saved;
+      // Past sessions live on the Sessions page, never in the period row.
+      if (saved != null && saved.preset != PeriodPreset.session) {
+        selectedPeriod.value = saved;
+      }
     } on MissingPluginException {
       return;
     } on PlatformException {
@@ -202,7 +205,7 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     final period = selectedPeriod.value;
     if (running != null) {
       activeSession.value = running;
-      if (period.preset == PeriodPreset.sinceNow) selectedPeriod.value = running.period;
+      selectedPeriod.value = running.period;
     } else if (period.preset == PeriodPreset.sinceNow) {
       await _startSession(period.customStart!);
     }
@@ -223,8 +226,8 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     return activeSession.value = session;
   }
 
-  /// Stops the running session and switches to its fixed results.
-  Future<TrackingSession?> endSession({String? name}) async {
+  /// Stops the running session and moves the dashboard on to [then].
+  Future<TrackingSession?> endSession({String? name, TransactionPeriod? then}) async {
     final running = activeSession.value;
     if (running == null) return null;
     final ended = running.finish(DateTime.now(), name: name);
@@ -235,17 +238,14 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
       return null;
     }
     activeSession.value = null;
-    await selectPeriod(ended.period);
+    await selectPeriod(then ?? defaultPeriod);
     return ended;
   }
 
   Future<void> openSessions() async {
-    final picked = await Get.toNamed<Object?>(Routes.SESSIONS);
-    if (picked is TrackingSession) await viewSession(picked);
+    await Get.toNamed<void>(Routes.SESSIONS);
+    await reload();
   }
-
-  Future<void> viewSession(TrackingSession session) => session.isRunning
-      ? trackFromNow() : selectPeriod(session.period);
 
   // Keeps Android's background totals in step with the receipts saved here.
   Future<void> _syncSummary({required bool show}) async {

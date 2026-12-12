@@ -167,10 +167,6 @@ void main() {
     });
     tearDown(() => capture.events.close());
 
-    MpesaTransaction received(String id, int minor, DateTime capturedAt) =>
-        MpesaTransaction(id: id, receiptId: id, amountMinor: minor,
-            receivedAt: capturedAt, capturedAt: capturedAt, rawText: id);
-
     test('tapping from now again keeps the running session start', () async {
       await controller.trackFromNow();
       final started = controller.activeSession.value!;
@@ -182,35 +178,40 @@ void main() {
       expect(sessions.records, hasLength(1));
     });
 
-    test('ending a session saves it and shows only its payments', () async {
+    test('ending a session saves it and leaves the period row on the next period', () async {
       await controller.trackFromNow();
-      final start = controller.activeSession.value!.start;
-      await repository.addIfAbsent(received('BEFORE0001', 50000,
-          start.subtract(const Duration(minutes: 1))));
-      await repository.addIfAbsent(received('DURING0001', 75000, start));
-      await controller.reload();
       final ended = await controller.endSession(name: 'Stall');
-      await repository.addIfAbsent(received('AFTER00001', 20000,
-          ended!.end!.add(const Duration(minutes: 1))));
-      await controller.reload();
       expect(controller.activeSession.value, isNull);
-      expect(sessions.records[ended.id]!.end, isNotNull);
+      expect(sessions.records[ended!.id]!.end, isNotNull);
       expect(sessions.records[ended.id]!.name, 'Stall');
-      expect(controller.selectedPeriod.value.preset, PeriodPreset.session);
-      expect(controller.summary.totalMinor, 75000);
-      expect(controller.summary.count, 1);
-      expect(capture.tracking!['preset'], 'session');
+      expect(controller.selectedPeriod.value.preset, PeriodPreset.last24Hours);
+      expect(capture.tracking!['preset'], 'last24Hours');
     });
 
-    test('a running session is restored after the app restarts', () async {
+    test('ending a session can switch straight to the period that was tapped', () async {
+      await controller.trackFromNow();
+      await controller.endSession(
+          then: TransactionPeriod.preset(PeriodPreset.last30Minutes));
+      expect(controller.selectedPeriod.value.preset, PeriodPreset.last30Minutes);
+    });
+
+    test('a running session is shown again after the app restarts', () async {
       await controller.trackFromNow();
       final start = controller.activeSession.value!.start;
       await controller.selectPeriod(TransactionPeriod.preset(PeriodPreset.today));
       final reopened = _controller(repository, capture, sessions);
       await reopened.initialize();
       expect(reopened.activeSession.value!.start, start);
-      await reopened.trackFromNow();
       expect(reopened.selectedPeriod.value.customStart, start);
+    });
+
+    test('a past session saved as the period is not brought back to the row', () async {
+      final start = DateTime(2026, 12, 12, 20);
+      capture.tracking = TransactionPeriod.session(
+          start, start.add(const Duration(hours: 1)), 'Old').toJson();
+      final reopened = _controller(repository, capture, sessions);
+      await reopened.initialize();
+      expect(reopened.selectedPeriod.value.preset, PeriodPreset.last24Hours);
     });
 
     test('a from-now period saved before sessions existed becomes one', () async {

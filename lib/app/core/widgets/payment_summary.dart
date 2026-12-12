@@ -1,8 +1,8 @@
-import '../../../core/material.dart';
+import '../material.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/utils/display_format.dart';
-import '../../../data/services/transaction_analytics.dart';
+import '../theme/app_colors.dart';
+import '../utils/display_format.dart';
+import '../../data/services/transaction_analytics.dart';
 import 'activity_bars.dart';
 
 /// The hero card: what came in, when it came in, and how it breaks down.

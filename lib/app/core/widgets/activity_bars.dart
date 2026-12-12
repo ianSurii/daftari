@@ -1,4 +1,4 @@
-import '../../../core/material.dart';
+import '../material.dart';
 
 /// Minimal bar strip showing when money arrived across the period.
 class ActivityBars extends StatelessWidget {

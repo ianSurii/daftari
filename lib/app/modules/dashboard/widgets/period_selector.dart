@@ -6,6 +6,7 @@ import '../../../core/widgets/reveal_on_first_build.dart';
 import '../../../data/services/transaction_period.dart';
 import '../controllers/dashboard_controller.dart';
 import 'custom_period_dialog.dart';
+import 'end_session_dialog.dart';
 
 class PeriodSelector extends GetView<DashboardController> {
   const PeriodSelector({super.key});
@@ -19,27 +20,26 @@ class PeriodSelector extends GetView<DashboardController> {
 
   @override
   Widget build(BuildContext context) => Obx(() {
-    final period = controller.selectedPeriod.value;
-    final selected = period.preset;
+    final selected = controller.selectedPeriod.value.preset;
     final running = controller.activeSession.value;
     final custom = selected == PeriodPreset.customDuration ||
         selected == PeriodPreset.customDates;
+    // While a session records, every chip first asks to end it.
+    void choose(TransactionPeriod period) => running == null
+        ? controller.selectPeriod(period)
+        : EndSessionDialog.show(context, controller, then: period);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(children: [
-        if (selected == PeriodPreset.session) Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: PillChoice(icon: Icons.history_rounded, label: period.label,
-              selected: true, onTap: controller.openSessions),
-        ),
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: PillChoice(
             label: running == null ? 'From now' : running.label,
             live: running != null,
             selected: selected == PeriodPreset.sinceNow,
-            onTap: controller.trackFromNow,
+            onTap: running == null ? controller.trackFromNow
+                : () => EndSessionDialog.show(context, controller),
           ),
         ),
         for (final preset in _presets) Padding(
@@ -49,7 +49,7 @@ class PeriodSelector extends GetView<DashboardController> {
             child: PillChoice(
               label: TransactionPeriod.preset(preset).label,
               selected: selected == preset,
-              onTap: () => controller.selectPeriod(TransactionPeriod.preset(preset)),
+              onTap: () => choose(TransactionPeriod.preset(preset)),
             ),
           ),
         ),
@@ -57,7 +57,9 @@ class PeriodSelector extends GetView<DashboardController> {
           icon: Icons.tune_rounded,
           label: custom ? controller.selectedPeriod.value.label : 'Custom',
           selected: custom,
-          onTap: () => CustomPeriodDialog.show(context, controller.selectPeriod),
+          onTap: () => running == null
+              ? CustomPeriodDialog.show(context, controller.selectPeriod)
+              : EndSessionDialog.show(context, controller),
         ),
       ]),
     );

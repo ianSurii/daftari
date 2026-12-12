@@ -6,7 +6,7 @@ import '../../../core/widgets/app_notice.dart';
 import '../../../data/services/transaction_period.dart';
 import '../controllers/dashboard_controller.dart';
 import 'capture_status.dart';
-import 'payment_summary.dart';
+import '../../../core/widgets/payment_summary.dart';
 import 'period_selector.dart';
 import 'receipts_section.dart';
 import 'session_bar.dart';

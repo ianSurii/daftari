@@ -5,15 +5,18 @@ import 'package:flutter/cupertino.dart' show CupertinoAlertDialog,
 
 import '../../../core/material.dart';
 import '../../../core/utils/display_format.dart';
+import '../../../data/services/transaction_period.dart';
 import '../controllers/dashboard_controller.dart';
 
 /// Confirms ending a running session, showing what it caught so far and
-/// letting the user name it before it is saved.
+/// letting the user name it before it is saved. Afterwards the dashboard
+/// moves to [then], or to its default period.
 class EndSessionDialog extends StatefulWidget {
   const EndSessionDialog({super.key, required this.summary});
   final String summary;
 
-  static Future<void> show(BuildContext context, DashboardController controller) async {
+  static Future<void> show(BuildContext context, DashboardController controller,
+      {TransactionPeriod? then}) async {
     final figures = controller.summary;
     final window = controller.selectedWindow;
     final payments = figures.count == 1 ? '1 payment' : '${figures.count} payments';
@@ -23,7 +26,7 @@ class EndSessionDialog extends StatefulWidget {
           '${DisplayFormat.money(figures.totalMinor)} from $payments over '
           '${DisplayFormat.duration(window.end.difference(window.start)).toLowerCase()}.'),
     );
-    if (name != null) await controller.endSession(name: name);
+    if (name != null) await controller.endSession(name: name, then: then);
   }
 
   @override

@@ -3,29 +3,23 @@ import 'package:get/get.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/display_format.dart';
-import '../../../data/services/transaction_period.dart';
 import '../controllers/dashboard_controller.dart';
 import 'end_session_dialog.dart';
 
-/// Sits under the summary figures while a session is shown: lets a running
-/// session be ended on purpose, or leads back to the list of past ones.
+/// Sits under the summary figures while a session records, so it can be
+/// ended on purpose.
 class SessionBar extends GetView<DashboardController> {
   const SessionBar({super.key});
 
   @override
   Widget build(BuildContext context) => Obx(() {
-    final period = controller.selectedPeriod.value;
-    final running = controller.isViewingRunningSession;
-    if (!running && period.preset != PeriodPreset.session) return const SizedBox.shrink();
+    if (!controller.isViewingRunningSession) return const SizedBox.shrink();
     final window = controller.selectedWindow;
     final length = DisplayFormat.duration(window.end.difference(window.start));
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: running
-          ? _Bar(status: 'Recording · $length', live: true, action: 'End session',
-              onAction: () => EndSessionDialog.show(context, controller))
-          : _Bar(status: 'Ended session · $length', action: 'All sessions',
-              onAction: controller.openSessions),
+      child: _Bar(status: 'Recording · $length', live: true, action: 'End session',
+          onAction: () => EndSessionDialog.show(context, controller)),
     );
   });
 }
