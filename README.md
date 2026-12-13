@@ -5,7 +5,8 @@
 <h1 align="center">Daftari</h1>
 
 <p align="center">
-  Know exactly how much M-Pesa came in — in the last 30 minutes, since you opened shop, or ever.
+  Know exactly how much came in — in the last 30 minutes, since you opened shop, or ever.<br>
+  <sub>Works with M-Pesa today. Paybill is coming next.</sub>
 </p>
 
 <p align="center">
@@ -39,11 +40,11 @@
 
 ## What it does
 
-- **Captures payments as they arrive.** Daftari reads M-Pesa confirmations from your notifications, so it never needs SMS permission.
+- **Captures payments as they arrive.** Daftari reads payment confirmations from your notifications (M-Pesa for now), so it never needs SMS permission.
 - **Answers "how much?" for any window.** 30 min, 1 hour, 6 hours, 24 hours, today, this week, a custom range or all time — with total, count, average and largest payment.
 - **Records sessions.** Tap **From now** when you open shop; everything received until you end it belongs to that session. Tapping any other period asks before ending it, so a stray tap never resets your count.
 - **Keeps working in the background.** Payments are captured with the app closed, and a silent notification keeps the running total up to date.
-- **Counts each transaction once.** Receipts are matched by their M-Pesa code, so a re-sent message is never counted twice.
+- **Counts each transaction once.** Receipts are matched by their transaction code, so a re-sent message is never counted twice.
 - **Lets you tidy up.** Swipe a payment to check it or remove it from totals, paste a receipt from the clipboard, and browse, search, rename or delete past sessions.
 
 Everything is stored on the phone with Hive. Nothing is uploaded.
@@ -55,7 +56,7 @@ flutter pub get
 flutter run
 ```
 
-On first launch, allow **Notification access** for Daftari so it can see M-Pesa confirmations, and allow notifications for the live total.
+On first launch, allow **Notification access** for Daftari so it can see payment confirmations, and allow notifications for the live total.
 
 Run the checks:
 
