@@ -4,28 +4,84 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daftari — M-Pesa payments, counted</title>
-  <meta name="description" content="Daftari totals the M-Pesa payments you receive, for any period, right on your phone.">
+  <meta name="description" content="Daftari totals the M-Pesa payments you receive, for any period, right on your phone. No account, no internet, nothing leaves the device.">
+  <meta property="og:title" content="Daftari — M-Pesa payments, counted">
+  <meta property="og:description" content="Know exactly how much M-Pesa came in, for the last 30 minutes, since you opened shop, or ever.">
+  <meta property="og:image" content="https://iansurii.github.io/daftari/assets/recording.png">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body class="home">
   <main>
-    <a class="brand" href="./"><img src="assets/icon.png" alt="">Daftari</a>
+    <nav>
+      <a class="brand" href="./"><img src="assets/icon.png" alt="">Daftari</a>
+      <div>
+        <a href="#how">How it works</a>
+        <a href="privacy/">Privacy</a>
+        <a href="https://github.com/ianSurii/daftari">GitHub</a>
+      </div>
+    </nav>
 
     <section class="hero">
       <div>
         <h1>Know what came in.</h1>
-        <p class="lede">Daftari totals the M-Pesa payments you receive — the last 30 minutes, since you opened shop, or all time.</p>
-        <div class="links">
-          <a href="https://github.com/ianSurii/daftari/releases/latest">Download for Android</a>
-          <a href="privacy/">Privacy policy</a>
-          <a href="https://github.com/ianSurii/daftari">Source</a>
+        <p class="lede">Daftari adds up the M-Pesa payments you receive — the last 30 minutes, since you opened shop, or all time. No more scrolling through messages at closing.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/ianSurii/daftari/releases/latest">Download for Android</a>
+          <a class="button secondary" href="https://github.com/ianSurii/daftari">View source</a>
         </div>
+        <p class="meta">Free · Android 7.0 and later · No account needed</p>
       </div>
-      <img src="assets/recording.png" alt="Daftari recording a session on an Android phone">
+      <img src="assets/recording.png" alt="Daftari showing KSh 4,470 received in the current session">
     </section>
 
-    <footer>Erevu Technologies · Nairobi, Kenya<br>Daftari is not affiliated with Safaricom.</footer>
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>Allow notification access.</b> Daftari watches for M-Pesa “received” notifications. It never touches your SMS inbox.</li>
+        <li><b>Start a session or pick a period.</b> Tap <i>From now</i> when you open, or look back 30 minutes, an hour, a day.</li>
+        <li><b>Read the total.</b> Amount, count, average and largest payment — even from the notification shade.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Made for the counter</h2>
+      <div class="gallery">
+        <figure>
+          <img src="assets/sessions.png" alt="List of past sessions with totals" loading="lazy">
+          <figcaption><b>Sessions</b> Every shift kept, with its own total. Search, filter by date, rename.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/notification.png" alt="Running total in the Android notification shade" loading="lazy">
+          <figcaption><b>Always on</b> Keeps counting in the background and after a restart.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/receipt.png" alt="Single payment receipt" loading="lazy">
+          <figcaption><b>Receipts</b> Swipe between payments. Check them off, or leave one out of the total.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/session-details.png" alt="Session details with totals and payments" loading="lazy">
+          <figcaption><b>No double counting</b> A payment is counted once, however many times the message arrives.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="private">
+      <h2>Private by design</h2>
+      <div class="facts">
+        <div><b>No internet</b><span>The app has no permission to go online, so your payments cannot leave the phone.</span></div>
+        <div><b>Encrypted</b><span>Everything is stored with AES-256, with the key held in the Android Keystore.</span></div>
+        <div><b>No account</b><span>No sign-up, no ads, no analytics. We never see your data.</span></div>
+      </div>
+      <p><a href="privacy/">Read the privacy policy</a></p>
+    </section>
+
+    <footer>
+      <p><a href="privacy/">Privacy</a> · <a href="https://github.com/ianSurii/daftari/releases">Releases</a> · <a href="mailto:daftari@erevu.co.ke">daftari@erevu.co.ke</a></p>
+      <p>© 2026 Erevu Technologies · Nairobi, Kenya<br>Daftari is not affiliated with Safaricom and does not verify payments.</p>
+    </footer>
   </main>
 </body>
 </html>
