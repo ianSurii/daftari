@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/state-GetX-8A2BE2" alt="GetX">
   <img src="https://img.shields.io/badge/storage-Hive-F6A623" alt="Hive">
   <img src="https://img.shields.io/badge/data-on%20device-2E7D32" alt="Data stays on device">
+  <a href="https://iansurii.github.io/daftari/privacy/"><img src="https://img.shields.io/badge/privacy-policy-1c1c1e" alt="Privacy policy"></a>
 </p>
 
 ## Screenshots
@@ -86,6 +87,10 @@ git tag v1.0.0 && git push --tags
 ```
 
 The workflow needs these repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. For local release builds, put the same values in `android/key.properties` (git-ignored).
+
+## Privacy
+
+Daftari keeps everything on the phone and has no internet permission in release builds. Read the full [privacy policy](https://iansurii.github.io/daftari/privacy/). The website lives in [`site/`](site/) and deploys to GitHub Pages through [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 ---
 
